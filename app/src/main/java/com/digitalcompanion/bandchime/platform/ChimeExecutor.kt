@@ -44,6 +44,15 @@ class ChimeExecutor(
         bandOutput.trigger(hour, config, isTest = true)
     }
 
+    fun testBandBurst3(hour: Int, config: ChimeConfig) {
+        val burst = bandOutput as? NotificationBurstOutput
+        if (burst != null) {
+            burst.triggerBurst3(hour, config, isTest = true)
+        } else {
+            bandOutput.trigger(hour, config, isTest = true)
+        }
+    }
+
     fun testPhone(hour: Int, config: ChimeConfig) {
         phoneOutput.trigger(hour, config, isTest = true)
     }

@@ -223,15 +223,23 @@ class MainActivity : AppCompatActivity() {
         val testRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             addView(Button(this@MainActivity).apply {
-                text = "测手环通知"
+                text = "测手环1条"
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 setOnClickListener {
                     ChimeExecutor(this@MainActivity).testBand(ZonedDateTime.now().hour, config)
-                    toast("已发送手环测试通知")
+                    toast("已发送 1 条手环测试通知")
                 }
             })
             addView(Button(this@MainActivity).apply {
-                text = "测手机三振"
+                text = "测手环3振"
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                setOnClickListener {
+                    ChimeExecutor(this@MainActivity).testBandBurst3(ZonedDateTime.now().hour, config)
+                    toast("已发送 3 条手环测试通知（间隔 ${config.burstIntervalMs} ms）")
+                }
+            })
+            addView(Button(this@MainActivity).apply {
+                text = "测手机3振"
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 setOnClickListener {
                     ChimeExecutor(this@MainActivity).testPhone(ZonedDateTime.now().hour, config)
