@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">整点报时</string>
+    <string name="channel_chime_name">整点报时提醒</string>
+    <string name="channel_chime_desc">用于向小米运动健康转发整点报时振动</string>
+</resources>

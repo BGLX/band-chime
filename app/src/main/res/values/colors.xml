@@ -1,0 +1,11 @@
+<resources>
+    <color name="bg_page">#F5F7FA</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="text_primary">#18202C</color>
+    <color name="text_secondary">#5B6676</color>
+    <color name="accent">#1F6FEB</color>
+    <color name="hour_active">#1F6FEB</color>
+    <color name="hour_inactive">#E6EBF2</color>
+    <color name="status_ok">#1A7F37</color>
+    <color name="status_warn">#B45309</color>
+</resources>
