@@ -97,7 +97,8 @@ class MainActivity : AppCompatActivity() {
             setPadding(0, 0, 0, dp(4))
         })
         root.addView(TextView(this).apply {
-            text = "V1 · 保留官方小米运动健康 · 纯本地零联网"
+            val ver = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrDefault("1.1")
+            text = "v$ver · 保留官方小米运动健康 · 纯本地零联网"
             textSize = 13f
             setTextColor(getColor(R.color.text_secondary))
             setPadding(0, 0, 0, dp(12))

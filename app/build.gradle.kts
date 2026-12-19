@@ -11,8 +11,8 @@ android {
         applicationId = "com.digitalcompanion.bandchime"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0-v1"
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 2) + 1
+        versionName = "1.1.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}-v1"
     }
 
     buildTypes {
