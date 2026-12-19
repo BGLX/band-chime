@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -21,6 +22,7 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.digitalcompanion.bandchime.R
@@ -32,6 +34,7 @@ import com.digitalcompanion.bandchime.model.DayTypeOverride
 import com.digitalcompanion.bandchime.platform.BluetoothBandPresence
 import com.digitalcompanion.bandchime.platform.ChimeExecutor
 import com.digitalcompanion.bandchime.platform.ChimeScheduler
+import com.digitalcompanion.bandchime.platform.UpdateChecker
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -252,8 +255,47 @@ class MainActivity : AppCompatActivity() {
             text = "检查精确闹钟权限"
             setOnClickListener { openExactAlarmSettingsIfNeeded() }
         }
+        val checkUpdateButton = Button(this).apply {
+            text = "检查更新（GitHub Releases）"
+            setOnClickListener {
+                isEnabled = false
+                text = "正在检查更新..."
+                UpdateChecker.checkAsync(this@MainActivity) { result ->
+                    runOnUiThread {
+                        isEnabled = true
+                        text = "检查更新（GitHub Releases）"
+                        when (result) {
+                            is UpdateChecker.CheckResult.UpdateAvailable -> {
+                                AlertDialog.Builder(this@MainActivity)
+                                    .setTitle("发现新版本")
+                                    .setMessage("当前：v${result.currentVersionName}\n最新：v${result.remoteVersionName}\n\n点击下载后可直接覆盖安装。")
+                                    .setPositiveButton("去下载") { _, _ ->
+                                        openUrl(result.downloadUrl)
+                                    }
+                                    .setNegativeButton("稍后", null)
+                                    .show()
+                            }
+                            is UpdateChecker.CheckResult.UpToDate -> {
+                                toast("已是最新版本（v${result.currentVersionName}）")
+                            }
+                            is UpdateChecker.CheckResult.Failed -> {
+                                AlertDialog.Builder(this@MainActivity)
+                                    .setTitle("检查更新失败")
+                                    .setMessage("${result.message}\n\n可直接打开 Releases 页面手动下载。")
+                                    .setPositiveButton("打开网页") { _, _ ->
+                                        openUrl(UpdateChecker.RELEASES_PAGE_URL)
+                                    }
+                                    .setNegativeButton("关闭", null)
+                                    .show()
+                            }
+                        }
+                    }
+                }
+            }
+        }
         testCard.addView(testRow)
         testCard.addView(alarmPermButton)
+        testCard.addView(checkUpdateButton)
         root.addView(testCard)
 
         return ScrollView(this).apply { addView(root) }
@@ -403,6 +445,14 @@ class MainActivity : AppCompatActivity() {
             setTypeface(null, Typeface.BOLD)
             setTextColor(getColor(R.color.text_primary))
             setPadding(0, 0, 0, dp(8))
+        }
+    }
+
+    private fun openUrl(url: String) {
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }.onFailure {
+            toast("无法打开浏览器：$url")
         }
     }
 

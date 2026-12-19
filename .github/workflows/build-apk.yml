@@ -77,6 +77,10 @@ jobs:
         with:
           tag_name: latest-apk
           name: Band Chime APK (latest)
+          body: |
+            versionCode=${{ github.run_number }}
+            versionName=1.1.${{ github.run_number }}-v1
+            commit=${{ github.sha }}
           files: ${{ env.APK_PATH }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
