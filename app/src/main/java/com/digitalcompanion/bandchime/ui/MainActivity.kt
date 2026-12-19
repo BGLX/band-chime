@@ -160,7 +160,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         fallbackSwitch = Switch(this).apply {
-            text = "未连接手环时，手机短振三下"
+            text = "未连接手环时，手机节奏振 9 下（3组×3下）"
             isChecked = config.fallbackToPhone
             setOnCheckedChangeListener { _, checked ->
                 updateConfig { it.copy(fallbackToPhone = checked) }
@@ -240,11 +240,11 @@ class MainActivity : AppCompatActivity() {
                 }
             })
             addView(Button(this@MainActivity).apply {
-                text = "测手机3振"
+                text = "测手机9振"
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 setOnClickListener {
                     ChimeExecutor(this@MainActivity).testPhone(ZonedDateTime.now().hour, config)
-                    toast("已触发手机短振三下")
+                    toast("已触发手机 9 振（3组×3下）")
                 }
             })
         }

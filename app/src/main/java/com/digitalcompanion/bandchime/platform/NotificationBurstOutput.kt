@@ -33,7 +33,7 @@ class NotificationBurstOutput(private val context: Context) : ChimeOutput {
         val body = if (isTest) "手环通知测试" else "现在是 %02d:00".format(hour)
 
         when (config.bandNotifyMode) {
-            BandNotifyMode.SINGLE -> postOnce(label, body, BASE_NOTIFICATION_ID)
+            BandNotifyMode.SINGLE -> postOnce(label, body, nextNotificationId())
             BandNotifyMode.BURST_3 -> sendBurst(label, body, config.burstIntervalMs)
         }
     }
@@ -47,12 +47,14 @@ class NotificationBurstOutput(private val context: Context) : ChimeOutput {
     }
 
     private fun sendBurst(label: String, body: String, intervalMs: Long) {
-        val interval = intervalMs.coerceIn(800L, 4000L)
+        val interval = intervalMs.coerceIn(1000L, 4000L)
         val handler = Handler(Looper.getMainLooper())
+        val baseId = nextNotificationId()
         for (i in 0 until 3) {
+            val id = baseId + i
             handler.postDelayed(
-                { postOnce(label, "$body (${i + 1}/3)", BASE_NOTIFICATION_ID + i) },
-                i * interval
+                { postOnce(label, "$body (${i + 1}/3)", id) },
+                200L + i * interval
             )
         }
     }
@@ -68,8 +70,13 @@ class NotificationBurstOutput(private val context: Context) : ChimeOutput {
             .setShowWhen(true)
             .setAutoCancel(true)
             .setOnlyAlertOnce(false)
+            .setTimeoutAfter(15_000L)
             .build()
         notificationManager.notify(id, notification)
+    }
+
+    private fun nextNotificationId(): Int {
+        return (((System.currentTimeMillis() / 100L) % 1_000_000L).toInt() * 10) + 10000
     }
 
     private fun ensureChannel() {

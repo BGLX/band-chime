@@ -11,7 +11,7 @@ import com.digitalcompanion.bandchime.core.ChimeOutput
 import com.digitalcompanion.bandchime.model.ChimeConfig
 
 /**
- * 手机端兜底输出：精准短振三下（振 220 ms、停 140 ms、振 220 ms、停 140 ms、振 220 ms）。
+ * 手机端兜底输出：3 组 × 3 下（共 9 振），哒-哒-哒 间隔清晰，放在口袋或桌上都不容易漏感。
  * 兼容无振幅控制机型，并显式声明 ALARM 用途，避免静音/触感关闭时被系统吞掉。
  */
 class PhoneVibratorOutput(private val context: Context) : ChimeOutput {
@@ -25,9 +25,20 @@ class PhoneVibratorOutput(private val context: Context) : ChimeOutput {
         }
         if (!vibrator.hasVibrator()) return
 
-        val timings = longArrayOf(0, 220, 140, 220, 140, 220)
+        // 3 组 × 3 下，共 9 振（振 260 ms / 组内停 130 ms / 组间停 380 ms）
+        val timings = longArrayOf(
+            0,
+            260, 130, 260, 130, 260, 380,
+            260, 130, 260, 130, 260, 380,
+            260, 130, 260, 130, 260
+        )
         val effect = if (vibrator.hasAmplitudeControl()) {
-            val amplitudes = intArrayOf(0, 255, 0, 255, 0, 255)
+            val amplitudes = intArrayOf(
+                0,
+                255, 0, 255, 0, 255, 0,
+                255, 0, 255, 0, 255, 0,
+                255, 0, 255, 0, 255
+            )
             VibrationEffect.createWaveform(timings, amplitudes, -1)
         } else {
             VibrationEffect.createWaveform(timings, -1)
