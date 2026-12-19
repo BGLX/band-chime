@@ -276,7 +276,14 @@ class MainActivity : AppCompatActivity() {
             else -> "下次报时：${next.format(fmt)}"
         }
 
-        val dayLabel = if (ScheduleEvaluator.isWorkday(today, config)) "工作日" else "非工作日"
+        val dayLabel = when {
+            config.dayOverrideDate == today.toString() && config.dayOverrideType == DayTypeOverride.FORCE_WORKDAY -> "工作日（手动覆盖）"
+            config.dayOverrideDate == today.toString() && config.dayOverrideType == DayTypeOverride.FORCE_RESTDAY -> "非工作日（手动覆盖）"
+            com.digitalcompanion.bandchime.core.ChinaHolidayCalendar.lookup(today.toString()) == true -> "工作日（调休上班）"
+            com.digitalcompanion.bandchime.core.ChinaHolidayCalendar.lookup(today.toString()) == false -> "非工作日（法定节假日）"
+            ScheduleEvaluator.isWorkday(today, config) -> "工作日"
+            else -> "非工作日"
+        }
         val muteLabel = if (ScheduleEvaluator.isMutedOn(today, config)) " · 今日已静音" else ""
         val presence = BluetoothBandPresence(this).checkPresence(config)
         val routeLabel = if (presence.connected) "走手环通知" else "走手机三振"

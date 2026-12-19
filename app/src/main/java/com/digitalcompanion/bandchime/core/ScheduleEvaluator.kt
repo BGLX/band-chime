@@ -22,6 +22,7 @@ object ScheduleEvaluator {
             }
         }
         config.calendarOverrides[dateStr]?.let { return it }
+        ChinaHolidayCalendar.lookup(dateStr)?.let { return it }
         return date.dayOfWeek != DayOfWeek.SATURDAY && date.dayOfWeek != DayOfWeek.SUNDAY
     }
 
