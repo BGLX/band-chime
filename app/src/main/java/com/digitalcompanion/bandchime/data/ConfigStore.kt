@@ -33,6 +33,7 @@ class ConfigStore(context: Context) {
                 ?: default.restdayHours,
             respectDnd = prefs.getBoolean(KEY_RESPECT_DND, default.respectDnd),
             fallbackToPhone = prefs.getBoolean(KEY_FALLBACK_PHONE, default.fallbackToPhone),
+            vibratePhoneWithBand = prefs.getBoolean(KEY_VIBRATE_PHONE_WITH_BAND, default.vibratePhoneWithBand),
             bandNameKeywords = prefs.getString(KEY_BAND_KEYWORDS, default.bandNameKeywords)
                 ?: default.bandNameKeywords,
             bandNotifyMode = notifyMode,
@@ -53,6 +54,7 @@ class ConfigStore(context: Context) {
             .putStringSet(KEY_RESTDAY_HOURS, config.restdayHours.map { it.toString() }.toSet())
             .putBoolean(KEY_RESPECT_DND, config.respectDnd)
             .putBoolean(KEY_FALLBACK_PHONE, config.fallbackToPhone)
+            .putBoolean(KEY_VIBRATE_PHONE_WITH_BAND, config.vibratePhoneWithBand)
             .putString(KEY_BAND_KEYWORDS, config.bandNameKeywords)
             .putString(KEY_BAND_NOTIFY_MODE, config.bandNotifyMode.name)
             .putLong(KEY_BURST_INTERVAL_MS, config.burstIntervalMs)
@@ -92,6 +94,7 @@ class ConfigStore(context: Context) {
         private const val KEY_RESTDAY_HOURS = "restday_hours"
         private const val KEY_RESPECT_DND = "respect_dnd"
         private const val KEY_FALLBACK_PHONE = "fallback_phone"
+        private const val KEY_VIBRATE_PHONE_WITH_BAND = "vibrate_phone_with_band"
         private const val KEY_BAND_KEYWORDS = "band_keywords"
         private const val KEY_BAND_NOTIFY_MODE = "band_notify_mode"
         private const val KEY_BURST_INTERVAL_MS = "burst_interval_ms"

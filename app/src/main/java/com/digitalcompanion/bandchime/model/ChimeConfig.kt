@@ -32,6 +32,8 @@ data class ChimeConfig(
     val respectDnd: Boolean = true,
     /** 是否允许离线（手环未连接）时用手机振动三下兜底。 */
     val fallbackToPhone: Boolean = true,
+    /** 戴着（连着）手环报时时，手机是否也同步振动 9 下。 */
+    val vibratePhoneWithBand: Boolean = true,
     /** 手环蓝牙设备名匹配关键词（忽略大小写，逗号分隔多个）。 */
     val bandNameKeywords: String = "Xiaomi Smart Band 10,Mi Band 10,小米手环 10,Xiaomi Band",
     /** 手环通知模式。 */

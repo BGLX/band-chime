@@ -57,6 +57,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var enabledSwitch: Switch
     private lateinit var dndSwitch: Switch
     private lateinit var fallbackSwitch: Switch
+    private lateinit var phoneWithBandSwitch: Switch
     private lateinit var modeButton: Button
     private lateinit var muteTodayButton: Button
 
@@ -162,6 +163,13 @@ class MainActivity : AppCompatActivity() {
                 updateConfig { it.copy(respectDnd = checked) }
             }
         }
+        phoneWithBandSwitch = Switch(this).apply {
+            text = "戴手环时，手机也同步振 9 下"
+            isChecked = config.vibratePhoneWithBand
+            setOnCheckedChangeListener { _, checked ->
+                updateConfig { it.copy(vibratePhoneWithBand = checked) }
+            }
+        }
         fallbackSwitch = Switch(this).apply {
             text = "未连接手环时，手机节奏振 9 下（3组×3下）"
             isChecked = config.fallbackToPhone
@@ -215,6 +223,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         optionCard.addView(dndSwitch)
+        optionCard.addView(phoneWithBandSwitch)
         optionCard.addView(fallbackSwitch)
         optionCard.addView(modeButton)
         optionCard.addView(muteTodayButton)
@@ -329,12 +338,18 @@ class MainActivity : AppCompatActivity() {
         }
         val muteLabel = if (ScheduleEvaluator.isMutedOn(today, config)) " · 今日已静音" else ""
         val presence = BluetoothBandPresence(this).checkPresence(config)
-        val routeLabel = if (presence.connected) "走手环通知" else "走手机三振"
+        val routeLabel = when {
+            presence.connected && presence.worn != false && config.vibratePhoneWithBand -> "手环 + 手机同步振"
+            presence.connected && presence.worn != false -> "走手环通知（手机不振）"
+            config.fallbackToPhone -> "走手机三振"
+            else -> "手环未连接，且已关闭手机兜底"
+        }
         statusText.text = "今天：$dayLabel$muteLabel\n手环：${presence.label} → $routeLabel"
 
         enabledSwitch.isChecked = config.enabled
         dndSwitch.isChecked = config.respectDnd
         fallbackSwitch.isChecked = config.fallbackToPhone
+        phoneWithBandSwitch.isChecked = config.vibratePhoneWithBand
 
         modeButton.text = if (config.bandNotifyMode == BandNotifyMode.SINGLE) {
             "手环通知模式：单条通知（点此切换连发 3 条）"

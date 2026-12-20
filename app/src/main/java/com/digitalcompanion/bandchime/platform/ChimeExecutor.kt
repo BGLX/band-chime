@@ -31,7 +31,12 @@ class ChimeExecutor(
         val presence = bandPresenceProvider.checkPresence(config)
         return if (presence.connected && presence.worn != false) {
             bandOutput.trigger(now.hour, config, isTest = false)
-            "已通知手环（${presence.label}）"
+            if (config.vibratePhoneWithBand) {
+                phoneOutput.trigger(now.hour, config, isTest = false)
+                "已通知手环，手机也同步短振（${presence.label}）"
+            } else {
+                "已通知手环（${presence.label}）"
+            }
         } else if (config.fallbackToPhone) {
             phoneOutput.trigger(now.hour, config, isTest = false)
             "已走手机短振三下（${presence.label}）"
